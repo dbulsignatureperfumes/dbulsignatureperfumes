@@ -29,6 +29,7 @@ footer{background:var(--g);color:#fff;text-align:center;padding:20px}
 <h1 data-s="business"></h1><p><span data-s="service"></span><br><span data-s="location"></span></p>
 <a class="b" style="background:#fff;max-width:320px;margin:auto" href="#products">See sizes and prices</a></header>
 <section id="products"><h2>Products and prices</h2><p>Tap a bottle to enlarge it.</p><div id="list"></div></section>
+<section id="reviews" hidden><h2>Customer ratings and comments</h2><div id="rlist"></div><a class="b" id="rate" target="_blank" rel="noopener">Rate us and leave a comment</a></section>
 <section id="how"><h2>How refilling works</h2><ol><li data-s="step1"></li><li data-s="step2"></li><li data-s="step3"></li></ol></section>
 <section id="about"><h2>About</h2><p data-s="about"></p><p>Owner: <span data-s="owner"></span></p></section>
 <section id="contact"><h2>Contact</h2><p data-s="location"></p>
@@ -68,7 +69,14 @@ function render(){
   buttons(el("div",{},a),p);el("option",{textContent:p.name+", "+money(p.price)},sel);
  });
  sel.selectedIndex=keep>=0&&keep<D.p.length?keep:0;
+ reviews();
  sel.onchange=()=>buttons($("#order"),D.p[sel.selectedIndex]);sel.onchange();
+}
+function reviews(){
+ const r=D.r||[],form=/^https:/.test(D.s.reviewform||"")?D.s.reviewform:"",box=$("#rlist");box.textContent="";
+ $("#reviews").hidden=!r.length&&!form;$("#rate").hidden=!form;if(form)$("#rate").href=form;
+ if(r.length)el("p",{className:"price",textContent:`${(r.reduce((t,x)=>t+x.stars,0)/r.length).toFixed(1)} out of 5 (${r.length} rating${r.length>1?"s":""})`},box);
+ r.slice().reverse().forEach(x=>{const a=el("article",{},box);el("p",{textContent:"★".repeat(Math.round(x.stars))+"☆".repeat(5-Math.round(x.stars)),ariaLabel:x.stars+" out of 5"},a);if(x.text)el("p",{textContent:x.text},a);el("p",{textContent:x.name},a)});
 }
 function csv(t){const rows=[[""]];let q=false;
  for(let i=0;i<t.length;i++){const c=t[i],r=rows[rows.length-1];
@@ -76,12 +84,14 @@ function csv(t){const rows=[[""]];let q=false;
   else if(c=='"')q=true;else if(c==",")r.push("");else if(c=="\n")rows.push([""]);else if(c!="\r")r[r.length-1]+=c}
  return rows}
 function parse(t){
- const [head,...rows]=csv(t),h=head.map(x=>x.trim().toLowerCase()),out={s:{...DEF.s},p:[]};
+ const [head,...rows]=csv(t),h=head.map(x=>x.trim().toLowerCase()),out={s:{...DEF.s},p:[],r:[]};
  if(!["type","name","price","photo","detail"].every(k=>h.includes(k)))throw Error("columns");
  rows.forEach(r=>{const o={};h.forEach((k,i)=>o[k]=(r[i]||"").trim());const type=o.type.toLowerCase();
   if(type=="setting"&&o.detail)out.s[o.name]=o.detail;
   const price=Number(o.price.replace(/[^\d.]/g,""));
   if(type=="product"&&o.name&&price&&o.photo)out.p.push({name:o.name,price,photo:o.photo})});
+ rows.forEach(r=>{const o={};h.forEach((k,i)=>o[k]=(r[i]||"").trim());const stars=Number(o.price);
+  if(o.type.toLowerCase()=="review"&&o.name&&stars>=1&&stars<=5)out.r.push({name:o.name,stars,text:o.detail})});
  if(!out.p.length)throw Error("no products");return out}
 function status(t){const e=$("#status");e.textContent=t;e.hidden=!location.search.includes("check")}
 try{const c=JSON.parse(localStorage.getItem(KEY));if(c&&c.link==SHEET_LINK)D=c.data}catch(e){}
