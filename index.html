@@ -28,9 +28,7 @@ footer{background:var(--g);color:#fff;text-align:center;padding:20px}
 #chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px}#chips a{display:flex;align-items:center;justify-content:center;min-height:100px;padding:8px;border-radius:12px;background:#111;color:#f4c95d;font:700 16px Georgia,serif;text-align:center;text-decoration:none}
 #slide.art,#chips a.art{background:#fff;border:1px solid #ddd;padding:4px}#slide{height:auto;min-height:0;background:none;padding:0}#slide svg{width:100%;max-width:360px;height:auto}#slide img,#chips img{max-width:100%;max-height:100%;object-fit:contain}
 @media(prefers-reduced-motion:reduce){#slide.in{animation:none}}
-#slide{flex-direction:column}#slide figure{position:relative;width:100%;max-width:440px;margin:0;background:#fffcf1;border-radius:14px;overflow:hidden}#slide figure img{display:block;width:100%;height:auto;max-height:none}
-#slide figure span{position:absolute;transform:translate(-50%,-50%);width:31%;padding:5px 4px;background:#fff;border:2px solid #c89b22;border-radius:6px;color:#111;font:700 clamp(12px,3.6vw,16px)/1.2 Georgia,serif;box-shadow:0 2px 8px #0005}
-#slide figure small{display:block;font:600 10px system-ui}#slide strong{display:block;padding:10px;color:var(--g);font-size:1.4rem}
+#slide{height:220px;color:#fff;padding:20px;font-size:2.2rem}
 </style></head><body>
 <nav><a href="#home">Home</a><a href="#products">Prices</a><a href="#scents">Scents</a><a href="#how">Refilling</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
 <header id="home"><img src="logo.jpg" width="500" height="491" alt="DBUL Signature Perfumes. Leave a Trace">
@@ -92,16 +90,11 @@ let turn=0;
 const scents=()=>(D.s.perfumes||DEF.s.perfumes).split(/[,\n]/).map(x=>x.trim()).filter(Boolean);
 const ask=n=>`https://wa.me/${D.s.whatsapp.replace(/\D/g,"")}?text=${encodeURIComponent(`Hello ${D.s.business}, do you have ${n}?`)}`;
 function show(a,n){
- if(!a.firstElementChild){const f=el("figure",{},a);el("img",{alt:""},f);el("span",{},f);el("strong",{},a)}
- const w=turn%2==0,f=a.firstElementChild,t=f.lastElementChild;
- f.firstElementChild.src=w?"woman.jpg":"man.jpg";
- t.style.left=w?"28%":"67%";t.style.top=w?"85%":"83%";
- t.textContent=n;el("small",{textContent:"50ML"},t);
- a.lastElementChild.textContent=n;a.ariaLabel=n;
+ const c=["#8e1538","#16345c","#4b1d6b","#111111","#9a4a0c","#0f4c5c","#a3195b","#4a2c14"];
+ a.textContent=a.ariaLabel=n;a.style.background=c[turn%c.length];
 }
 function slide(){const l=scents(),n=l[turn%l.length]||"",a=$("#slide");show(a,n);a.href=ask(n);a.classList.remove("in");void a.offsetWidth;a.classList.add("in")}
 function perfumes(){const box=$("#chips");box.textContent="";scents().forEach(n=>el("a",{textContent:n,href:ask(n),target:"_blank",rel:"noopener"},box));slide()}
-["man.jpg","woman.jpg"].forEach(s=>new Image().src=s);
 setInterval(()=>{turn++;slide()},3000);
 function csv(t){const rows=[[""]];let q=false;
  for(let i=0;i<t.length;i++){const c=t[i],r=rows[rows.length-1];
