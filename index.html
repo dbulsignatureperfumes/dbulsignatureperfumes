@@ -2,6 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DBUL Signature Perfumes: perfume refills in Juba</title>
 <meta name="description" content="Perfume refills in Shirkat, Juba. Order by WhatsApp, call or email.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Bebas+Neue&family=Cinzel:wght@700&family=Dancing+Script:wght@700&family=Great+Vibes&family=Pacifico&family=Playfair+Display:wght@700&family=Righteous&display=swap">
 <style>
 :root{--g:#136c40}*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:52px}
 body{margin:0;font:17px/1.6 system-ui,sans-serif;color:#17251d;background:#fff}
@@ -29,6 +30,7 @@ footer{background:var(--g);color:#fff;text-align:center;padding:20px}
 #slide.art,#chips a.art{background:#fff;border:1px solid #ddd;padding:4px}#slide{height:auto;min-height:0;background:none;padding:0}#slide svg{width:100%;max-width:360px;height:auto}#slide img,#chips img{max-width:100%;max-height:100%;object-fit:contain}
 @media(prefers-reduced-motion:reduce){#slide.in{animation:none}}
 #slide{height:220px;color:#fff;padding:20px;font-size:2.2rem}
+#slide{height:auto;min-height:0;aspect-ratio:1;width:100%;max-width:380px;margin:auto;padding:24px;font-size:clamp(2.2rem,11vw,3.2rem);line-height:1.25}
 </style></head><body>
 <nav><a href="#home">Home</a><a href="#products">Prices</a><a href="#scents">Scents</a><a href="#how">Refilling</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
 <header id="home"><img src="logo.jpg" width="500" height="491" alt="DBUL Signature Perfumes. Leave a Trace">
@@ -90,8 +92,23 @@ let turn=0;
 const scents=()=>(D.s.perfumes||DEF.s.perfumes).split(/[,\n]/).map(x=>x.trim()).filter(Boolean);
 const ask=n=>`https://wa.me/${D.s.whatsapp.replace(/\D/g,"")}?text=${encodeURIComponent(`Hello ${D.s.business}, do you have ${n}?`)}`;
 function show(a,n){
- const c=["#8e1538","#16345c","#4b1d6b","#111111","#9a4a0c","#0f4c5c","#a3195b","#4a2c14"];
- a.textContent=a.ariaLabel=n;a.style.background=c[turn%c.length];
+ const i=turn%scents().length,u=Math.round(i*137.5+200)%360,light=i%3==1;
+ const bg=`hsl(${u},70%,${light?86:26}%)`,ink=light?`hsl(${u},80%,18%)`:"#fff",x=`hsl(${u},70%,${light?74:38}%)`;
+ const pat=[`linear-gradient(160deg,${bg},${x})`,
+  `repeating-linear-gradient(45deg,${bg} 0 22px,${x} 22px 44px)`,
+  `linear-gradient(135deg,${bg} 50%,${x} 50%)`,
+  `repeating-radial-gradient(circle at 50% 50%,${bg} 0 24px,${x} 24px 30px)`,
+  `repeating-conic-gradient(from 0deg,${bg} 0 15deg,${x} 15deg 30deg)`,
+  `conic-gradient(${x} 25%,${bg} 0 50%,${x} 0 75%,${bg} 0) 0 0/80px 80px`,
+  `repeating-linear-gradient(0deg,${bg} 0 30px,${x} 30px 36px)`];
+ const font=["Dancing Script","Playfair Display","Bebas Neue","Cinzel","Pacifico","Great Vibes","Abril Fatface","Righteous"];
+ const border=["8px double","5px solid","5px dashed","10px ridge","3px solid","8px dotted"];
+ const shape=["6px","40px","50% 50% 6px 6px / 30% 30% 6px 6px","60px 6px","18px"];
+ a.textContent="";a.ariaLabel=n;
+ const s=el("span",{textContent:n},a);
+ s.style.cssText=`padding:14px 18px;border-radius:12px;background:${bg};box-shadow:0 4px 14px #0004`;
+ a.style.background=pat[i%7];a.style.color=ink;a.style.fontFamily=`"${font[i%8]}",serif`;
+ a.style.border=`${border[i%6]} ${ink}`;a.style.borderRadius=shape[i%5];
 }
 function slide(){const l=scents(),n=l[turn%l.length]||"",a=$("#slide");show(a,n);a.href=ask(n);a.classList.remove("in");void a.offsetWidth;a.classList.add("in")}
 function perfumes(){const box=$("#chips");box.textContent="";scents().forEach(n=>el("a",{textContent:n,href:ask(n),target:"_blank",rel:"noopener"},box));slide()}
